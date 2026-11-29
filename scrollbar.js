@@ -80,3 +80,39 @@
   thumb.addEventListener("pointerup", end);
   thumb.addEventListener("pointercancel", end);
 })();
+
+/* Scroll-spy: highlight the nav link for the section currently in view */
+(function () {
+  "use strict";
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  var pairs = links.map(function (a) {
+    return { link: a, sec: document.getElementById(a.getAttribute("href").slice(1)) };
+  }).filter(function (p) { return p.sec; });
+  if (!pairs.length) return;
+
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var header = document.querySelector(".nav");
+    // A section counts as current once its top passes ~40% down the viewport
+    var line = (header ? header.offsetHeight : 0) + window.innerHeight * 0.35;
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    var current = null;
+    pairs.forEach(function (p) {
+      var r = p.sec.getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) current = p;
+    });
+    if (atBottom) current = pairs[pairs.length - 1];
+    pairs.forEach(function (p) {
+      var on = p === current;
+      p.link.classList.toggle("is-active", on);
+      if (on) p.link.setAttribute("aria-current", "location");
+      else p.link.removeAttribute("aria-current");
+    });
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll, { passive: true });
+  window.addEventListener("load", update);
+  update();
+})();

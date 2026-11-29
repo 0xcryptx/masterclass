@@ -59,8 +59,13 @@ html.show-sb::-webkit-scrollbar-corner{background:transparent}
 .nav-in{display:flex;align-items:center;gap:24px;height:68px;max-width:none;padding:0 clamp(24px,4vw,56px)}
 .nav-mark img{height:50px;width:auto}
 .nav-links{display:flex;gap:32px;margin-left:auto}
-.nav-links a{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--muted-dark);transition:color .2s}
-.nav-links a:hover{color:var(--gold-light)}
+.nav-links a{position:relative;padding:6px 0;font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--muted-dark);transition:color .25s}
+/* Champagne underline: grows from the centre on hover, stays full on the section in view */
+.nav-links a::after{content:"";position:absolute;left:0;right:.2em;bottom:0;height:1.5px;border-radius:1px;background:var(--metal);transform:scaleX(0);transform-origin:center;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.nav-links a:hover,.nav-links a.is-active{color:var(--gold-light)}
+.nav-links a:hover::after,.nav-links a.is-active::after{transform:scaleX(1)}
+.nav-links a.is-active{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.nav-links a::after{transition:none}}
 
 /* ---------- Hero ---------- */
 .hero{position:relative;overflow:hidden;text-align:center;padding:72px 0 96px;
