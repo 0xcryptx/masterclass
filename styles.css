@@ -451,3 +451,12 @@ html.no-scroll,html.no-scroll body{overflow:hidden;touch-action:none}
   .lead{max-width:640px;margin-top:clamp(10px,2vh,20px);font-size:clamp(15px,2.2vh,17px)}
   .hero .cta{margin-top:clamp(18px,3.6vh,36px)}
 }
+
+/* Extend the photo below the phone toolbar, keeping the hero content in place. */
+@media (pointer: coarse) and (max-width: 760px) {
+  .hero {
+    --toolbar-room: max(64px, 100lvh - 100svh);
+    min-height: calc(100svh - 69px + var(--toolbar-room));
+    padding-bottom: calc(72px + var(--toolbar-room));
+  }
+}
