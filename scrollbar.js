@@ -12,11 +12,31 @@
   bar.appendChild(fill);
   header.appendChild(bar);
 
+  /* Glides the scroll line to its target on its own frames, so fast flicks on phones don't make it jump */
+  function glider(paint) {
+    var goal = 0, shown = -1, frame = 0, last = 0;
+    var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function step(time) {
+      var dt = Math.min(50, last ? time - last : 16);
+      last = time;
+      shown += (goal - shown) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(goal - shown) < 0.0004) shown = goal;
+      paint(shown);
+      if (shown === goal) { frame = 0; last = 0; } else frame = requestAnimationFrame(step);
+    }
+    return function (p) {
+      goal = p;
+      if (shown < 0 || calm.matches) { shown = p; paint(p); }
+      else if (!frame && shown !== goal) frame = requestAnimationFrame(step);
+    };
+  }
+  var moveLine = glider(function (p) { fill.style.transform = "scaleX(" + p.toFixed(5) + ")"; });
+
   function onScroll() {
     var st = window.scrollY || document.documentElement.scrollTop;
     var docH = document.documentElement.scrollHeight - window.innerHeight;
     var p = docH > 0 ? Math.min(1, Math.max(0, st / docH)) : 0;
-    fill.style.transform = "scaleX(" + p + ")";
+    moveLine(p);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
